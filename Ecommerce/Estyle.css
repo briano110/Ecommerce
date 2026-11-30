@@ -109,7 +109,7 @@ h1 {
 }
 
 .sidebar {
-  width: 40rem;
+  width: 50rem;
   flex-shrink: 0;
   background: rgba(255, 255, 255);
   padding: 2rem;

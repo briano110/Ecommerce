@@ -160,11 +160,9 @@ spinners = [
     img: "IMAGES/Suction Cup Baby Spinner.avif",
   },
 ];
-const container = document.querySelector(".container");
-const cartContainer = document.querySelector(".card-Container");
-const cartTotal = document.querySelector(".cart-total");
 const cart = [];
 
+const container = document.querySelector(".container");
 function RenderProducts(item) {
   container.insertAdjacentHTML(
     "beforeend",
@@ -187,19 +185,41 @@ const coupons = {
   NILSI: -1,
 };
 
+function addToCart(id) {
+  const selectedSpinner = spinners.find((spinner) => spinner.id === id);
+  if (!selectedSpinner) return;
+
+  const existingItem = cart.find((item) => item.id === id);
+  if (existingItem) {
+    existingItem.quantity += 1;
+  } else {
+    cart.push({ ...selectedSpinner, quantity: 1 });
+  }
+
+  renderCart();
+}
+
+const cartContainer = document.querySelector(".card-Container");
+const cartTotal = document.querySelector(".cart-total");
 function renderCart() {
   cartContainer.innerHTML = "";
   let total = 0;
+  let totalCount = 0;
+
   cart.forEach((item) => {
-    total = total + item.cost;
+    const itemSubtotal = item.cost * item.quantity;
+    total += itemSubtotal;
+    totalCount += item.quantity;
+
     cartContainer.insertAdjacentHTML(
       "beforeend",
       `<div class="cart-item">
-          <img src="${item.img}" alt="${item.name}" />
-            <h2>${item.name}</h2>
-            <p> $${item.cost}</p>
-<button class="remove-btn" data-item="${item.id}">x</button>
-        </div>`,
+      <img src="${item.img}" alt="${item.name}" />
+      <h2>${item.name}</h2>
+      <p>Qty: ${item.quantity}</p>
+      <p>$${itemSubtotal.toFixed(2)}</p>
+      <button class="remove-btn" data-item="${item.id}">x</button>
+    </div>`,
     );
   });
   const finalTotal = total * (1 - discount);
@@ -210,31 +230,36 @@ function renderCart() {
     cartTotal.textContent = `$${finalTotal.toFixed(2)}`;
   }
 
-  document.querySelector(".cart-title").textContent = `cart (${cart.length})`;
+  document.querySelector(".cart-title").textContent = `cart (${totalCount})`;
 
   const removeButtons = document.querySelectorAll(".remove-btn");
-  removeButtons.forEach((button) =>
+  removeButtons.forEach((button) => {
     button.addEventListener("click", function (event) {
-      const ID = Number(event.target.getAttribute("data-item"));
-      const IndextoRemove = cart.findIndex((spinner) => spinner.id === ID);
-      if (IndextoRemove !== -1) {
-        cart.splice(IndextoRemove, 1);
+      const id = Number(event.target.getAttribute("data-item"));
+      const itemIndex = cart.findIndex((spinner) => spinner.id === id);
+
+      if (itemIndex !== -1) {
+        if (cart[itemIndex].quantity > 1) {
+          cart[itemIndex].quantity -= 1;
+        } else {
+          cart.splice(itemIndex, 1);
+        }
         renderCart();
       }
-    }),
-  );
+    });
+  });
 }
-const buttons = document.querySelectorAll(".card-btn");
-buttons.forEach((button) =>
-  button.addEventListener("click", function (event) {
-    const ID = Number(event.target.getAttribute("data-item"));
-    const selectedSpinner = spinners.find((spinner) => spinner.id === ID);
-    if (selectedSpinner) {
-      cart.push(selectedSpinner);
-      renderCart();
-    }
-  }),
-);
+function AddCart() {
+  const buttons = document.querySelectorAll(".card-btn");
+  buttons.forEach((button) => {
+    button.addEventListener("click", function (event) {
+      const id = Number(event.target.getAttribute("data-item"));
+      addToCart(id);
+    });
+  });
+}
+
+AddCart();
 
 const filterButtons = document.querySelectorAll(".filter-btn");
 filterButtons.forEach((button) => {
@@ -255,20 +280,6 @@ filterButtons.forEach((button) => {
   });
 });
 
-function AddCart() {
-  const buttons = document.querySelectorAll(".card-btn");
-  buttons.forEach((button) => {
-    button.addEventListener("click", function (event) {
-      const ID = Number(event.target.getAttribute("data-item"));
-      const selectedSpinner = spinners.find((spinner) => spinner.id === ID);
-      if (selectedSpinner) {
-        cart.push(selectedSpinner);
-        renderCart();
-      }
-    });
-  });
-}
-
 document
   .querySelector("#coupon-form")
   .addEventListener("submit", function (event) {
@@ -282,7 +293,6 @@ document
     } else if (Object.prototype.hasOwnProperty.call(coupons, code)) {
       discount = coupons[code];
       renderCart();
-    } else {
     }
 
     input.value = "";
@@ -305,6 +315,19 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 /*
+
+const buttons = document.querySelectorAll(".card-btn");
+buttons.forEach((button) =>
+  button.addEventListener("click", function (event) {
+    const ID = Number(event.target.getAttribute("data-item"));
+    const selectedSpinner = spinners.find((spinner) => spinner.id === ID);
+    if (selectedSpinner) {
+      cart.push(selectedSpinner);
+      renderCart();
+    }
+  }),
+);
+
 //Filter what products are shown with button clicks (clicks added later!)
 function Sortbycategory(category) {
   const Plastic = spinners.filter((item) => item.category === "Plastic");
