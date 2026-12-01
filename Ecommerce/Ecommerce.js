@@ -201,6 +201,7 @@ function addToCart(id) {
 
 const cartContainer = document.querySelector(".card-Container");
 const cartTotal = document.querySelector(".cart-total");
+
 function renderCart() {
   cartContainer.innerHTML = "";
   let total = 0;
@@ -222,10 +223,13 @@ function renderCart() {
     </div>`,
     );
   });
+
   const finalTotal = total * (1 - discount);
 
   if (discount > 0) {
     cartTotal.textContent = `$${finalTotal.toFixed(2)} (${Math.round(discount * 100)}% off)`;
+  } else if (discount < 0) {
+    cartTotal.textContent = `$${finalTotal.toFixed(2)} (${Math.round(Math.abs(discount) * 100)}% extra)`;
   } else {
     cartTotal.textContent = `$${finalTotal.toFixed(2)}`;
   }
@@ -249,6 +253,7 @@ function renderCart() {
     });
   });
 }
+
 function AddCart() {
   const buttons = document.querySelectorAll(".card-btn");
   buttons.forEach((button) => {
@@ -280,24 +285,25 @@ filterButtons.forEach((button) => {
   });
 });
 
-document
-  .querySelector("#coupon-form")
-  .addEventListener("submit", function (event) {
-    event.preventDefault();
-    const input = document.querySelector("#coupon");
-    const code = input.value.trim();
+const couponForm = document.querySelector("#coupon-form");
+const couponInput = document.querySelector("#coupon");
 
-    if (code === "") {
-      discount = 0;
-      renderCart();
-    } else if (Object.prototype.hasOwnProperty.call(coupons, code)) {
-      discount = coupons[code];
-      renderCart();
-    }
+couponForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const code = couponInput.value.trim();
 
-    input.value = "";
-  });
+  if (code === "") {
+    discount = 0;
+    renderCart();
+  } else if (Object.prototype.hasOwnProperty.call(coupons, code)) {
+    discount = coupons[code];
+    renderCart();
+  }
 
+  couponInput.value = "";
+});
+
+//Clock for fun
 function updateClock() {
   const now = new Date();
 
