@@ -281,6 +281,31 @@ h1 {
   color: #ffffff;
   border: 2px solid white;
 }
+#coupon-form button[type="check-out"] {
+  font-family: "Courier Prime", monospace;
+  margin-top: 1rem;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #000000;
+  background-color: #ffffff;
+  border: 2px solid #ff7396;
+  border-radius: 0.75rem;
+  padding: 0.8rem 1.4rem;
+  min-height: 3rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.1s ease;
+}
+
+#coupon-form button[type="check-out"]:hover {
+  background-color: #ff7396;
+  color: #ffffff;
+  border: 2px solid white;
+}
 
 #coupon-form label {
   font-size: 1.6rem;

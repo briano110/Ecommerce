@@ -183,6 +183,8 @@ const coupons = {
   BRIAN25: 0.25,
   NICO99: 0.99,
   NILSI: -1,
+  BOOM: 1,
+  WIZARD: 10,
 };
 
 function addToCart(id) {
@@ -190,6 +192,12 @@ function addToCart(id) {
   if (!selectedSpinner) return;
 
   const existingItem = cart.find((item) => item.id === id);
+  let currentQty = 0;
+  if (existingItem) {
+    currentQty = existingItem.quantity;
+  }
+
+  if (currentQty >= selectedSpinner.stock) return;
   if (existingItem) {
     existingItem.quantity += 1;
   } else {
@@ -302,6 +310,16 @@ couponForm.addEventListener("submit", (event) => {
 
   couponInput.value = "";
 });
+const checkoutBtn = document.querySelector(".checkout-btn");
+
+checkoutBtn.addEventListener("click", () => {
+  if (cart.length === 0) {
+    alert("Your cart is empty! Add a spinner before checking out.");
+    return;
+  }
+
+  alert(`Thanks for the money chump! Your total is ${cartTotal.textContent}.`);
+});
 
 //Clock for fun
 function updateClock() {
@@ -321,18 +339,6 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 /*
-
-const buttons = document.querySelectorAll(".card-btn");
-buttons.forEach((button) =>
-  button.addEventListener("click", function (event) {
-    const ID = Number(event.target.getAttribute("data-item"));
-    const selectedSpinner = spinners.find((spinner) => spinner.id === ID);
-    if (selectedSpinner) {
-      cart.push(selectedSpinner);
-      renderCart();
-    }
-  }),
-);
 
 //Filter what products are shown with button clicks (clicks added later!)
 function Sortbycategory(category) {
