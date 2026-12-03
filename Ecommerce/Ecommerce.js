@@ -197,7 +197,10 @@ function addToCart(id) {
     currentQty = existingItem.quantity;
   }
 
-  if (currentQty >= selectedSpinner.stock) return;
+  if (currentQty >= selectedSpinner.stock) {
+    alert(`no more stock bruh`);
+    return;
+  }
   if (existingItem) {
     existingItem.quantity += 1;
   } else {
@@ -319,6 +322,9 @@ checkoutBtn.addEventListener("click", () => {
   }
 
   alert(`Thanks for the money chump! Your total is ${cartTotal.textContent}.`);
+  cart.length = 0;
+  discount = 0;
+  renderCart();
 });
 
 //Clock for fun
